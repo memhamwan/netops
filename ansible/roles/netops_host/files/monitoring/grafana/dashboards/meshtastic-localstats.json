@@ -1,0 +1,176 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "refresh": "5m",
+  "schemaVersion": 39,
+  "tags": ["memhamwan"],
+  "templating": {
+    "list": [
+      {
+        "name": "host",
+        "label": "Host",
+        "type": "query",
+        "datasource": { "type": "prometheus", "uid": "prometheus" },
+        "query": "label_values(meshtastic_telemetry_local_stats_num_online_nodes, host)",
+        "refresh": 2,
+        "includeAll": false,
+        "multi": false,
+        "current": {}
+      }
+    ]
+  },
+  "time": { "from": "now-24h", "to": "now" },
+  "timezone": "browser",
+  "title": "Meshtastic Local Stats",
+  "uid": "meshtastic-localstats",
+  "version": 1,
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Noise floor (dBm) — present only when the firmware samples it",
+      "description": "LocalStats noise floor. proto3 omits the field when the node has no valid sample (e.g. portduino after boot), so the series may disappear; the exporter holds the last value meanwhile.",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "meshtastic_telemetry_local_stats_noise_floor_dbm{host=~\"$host\"}",
+          "legendFormat": "{{source}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dBm",
+          "custom": { "fillOpacity": 10, "drawStyle": "line" }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Packet rates by direction",
+      "description": "rate of meshtastic_telemetry_local_stats_packets_total over 15m (the exporter's cadence): tx sent, rx received (good + bad), rx_bad malformed/protocol-violating.",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(meshtastic_telemetry_local_stats_packets_total{host=~\"$host\", direction=\"tx\"}[15m])",
+          "legendFormat": "tx {{source}}"
+        },
+        {
+          "refId": "B",
+          "expr": "rate(meshtastic_telemetry_local_stats_packets_total{host=~\"$host\", direction=\"rx\"}[15m])",
+          "legendFormat": "rx {{source}}"
+        },
+        {
+          "refId": "C",
+          "expr": "rate(meshtastic_telemetry_local_stats_packets_total{host=~\"$host\", direction=\"rx_bad\"}[15m])",
+          "legendFormat": "rx_bad {{source}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "pps", "min": 0, "custom": { "fillOpacity": 10 } },
+        "overrides": []
+      }
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Relay behaviour",
+      "description": "tx_relay = packets relayed for others (routers relay a lot); rx_dupe = duplicates heard (high = redundant relays); tx_dropped / tx_relay_canceled should sit near zero for ROUTERs.",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(meshtastic_telemetry_local_stats_relay_total{host=~\"$host\", kind=\"tx_relay\"}[15m])",
+          "legendFormat": "tx_relay {{source}}"
+        },
+        {
+          "refId": "B",
+          "expr": "rate(meshtastic_telemetry_local_stats_relay_total{host=~\"$host\", kind=\"rx_dupe\"}[15m])",
+          "legendFormat": "rx_dupe {{source}}"
+        },
+        {
+          "refId": "C",
+          "expr": "rate(meshtastic_telemetry_local_stats_relay_total{host=~\"$host\", kind=\"tx_dropped\"}[15m])",
+          "legendFormat": "tx_dropped {{source}}"
+        },
+        {
+          "refId": "D",
+          "expr": "rate(meshtastic_telemetry_local_stats_relay_total{host=~\"$host\", kind=\"tx_relay_canceled\"}[15m])",
+          "legendFormat": "tx_relay_canceled {{source}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "pps", "min": 0, "custom": { "fillOpacity": 10 } },
+        "overrides": []
+      }
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Mesh size as seen by the node",
+      "description": "num_online_nodes (heard in the past 2 h) and num_total_nodes from the node's own database.",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "meshtastic_telemetry_local_stats_num_online_nodes{host=~\"$host\"}",
+          "legendFormat": "online {{source}}"
+        },
+        {
+          "refId": "B",
+          "expr": "meshtastic_telemetry_local_stats_num_total_nodes{host=~\"$host\"}",
+          "legendFormat": "total {{source}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "short", "min": 0, "custom": { "fillOpacity": 10 } },
+        "overrides": []
+      }
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Uptime (resets = reboots)",
+      "description": "Device uptime from LocalStats; a drop to zero is a reboot — cross-check with the reboot count panel below.",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 16 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "meshtastic_telemetry_local_stats_uptime_seconds{host=~\"$host\"}",
+          "legendFormat": "{{source}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "s", "min": 0, "custom": { "fillOpacity": 10 } },
+        "overrides": []
+      }
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Reboot count (from MyNodeInfo)",
+      "description": "Cumulative reboot counter reported by the device itself; a flat line after a drop means the device lost (or never had) persistent reboot counting — on portduino it may read 0.",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 16 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "meshtastic_node_info_reboot_count{host=~\"$host\"}",
+          "legendFormat": "{{source}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "short", "min": 0, "custom": { "fillOpacity": 10 } },
+        "overrides": []
+      }
+    }
+  ]
+}

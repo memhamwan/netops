@@ -1,0 +1,25 @@
+# Versions are pinned deliberately (see the repo README's image policy):
+# bump meshtastic_exporter_image only after production-verifying the tag.
+meshtastic_exporter_image: ghcr.io/memhamwan/meshtastic-prometheus-exporter:2.8.0
+
+meshtastic_exporter_opt: /opt/meshtastic-exporter
+meshtastic_exporter_port: 9464
+
+# Connection to the node's TCP API. Override per host (see the role README):
+# a dockerized meshtasticd is reached by service name across an external
+# network; a Debian-package meshtasticd is reached on the host itself.
+meshtastic_exporter_enabled: false
+meshtastic_exporter_network_mode: bridge
+meshtastic_exporter_networks: []
+meshtastic_exporter_tcp_host: 127.0.0.1
+meshtastic_exporter_tcp_port: 4403
+meshtastic_exporter_bind: "0.0.0.0"
+meshtastic_exporter_publish: ""
+
+# What the role's verification task probes, from the host itself:
+# bridge mode — the published address's IP; host mode — the exporter's own
+# listen address, or loopback when it binds the wildcard.
+meshtastic_exporter_check_addr: >-
+  {{ meshtastic_exporter_publish.split(':')[0]
+     if meshtastic_exporter_network_mode != 'host'
+     else ('127.0.0.1' if meshtastic_exporter_bind == '0.0.0.0' else meshtastic_exporter_bind) }}

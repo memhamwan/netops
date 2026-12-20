@@ -89,6 +89,19 @@ scrape_configs:
       - target_label: __address__
         replacement: blackbox:9115
 
+  # Meshtastic local stats (noise floor, packet/relay counters) via the
+  # memhamwan exporter fork beside each meshtasticd (deployed by the
+  # meshtastic_exporter role; see that role's README for why this can't come
+  # over MQTT). Targets here by LAN IP, like the node job above — the
+  # `node` label carries the host, the exporter's own `source` labels carry
+  # the mesh node identity (which changes with a 2.8 re-flash).
+  - job_name: meshtastic
+    static_configs:
+      - targets: [44.34.128.108:9464]
+        labels:
+          site: hil
+          host: meshtastic.hil
+
   # HTTP checks of our own services
   - job_name: blackbox-http
     metrics_path: /probe

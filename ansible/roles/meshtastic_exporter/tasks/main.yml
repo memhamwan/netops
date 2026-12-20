@@ -1,0 +1,47 @@
+# Deploys the meshtastic-prometheus-exporter beside a meshtasticd host.
+# The role is a no-op unless the host opts in with
+# meshtastic_exporter_enabled: true in its host_vars — meshtasticd hosts join
+# the fleet gradually (meshtastic.hil is in; meshtastic.sco needs onboarding
+# first, see that host's comment in the inventory).
+#
+# Reconnection is the exporter's own job (TCP_RECONNECT_* defaults on: backoff
+# and infinite retries), so a meshtasticd restart recovers without a redeploy.
+- name: Skip hosts that have not opted in
+  ansible.builtin.meta: end_host
+  when: not (meshtastic_exporter_enabled | default(false) | bool)
+
+- name: Exporter state directory
+  ansible.builtin.file:
+    path: "{{ meshtastic_exporter_opt }}"
+    state: directory
+    mode: "0755"
+
+- name: Compose file
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: "{{ meshtastic_exporter_opt }}/docker-compose.yml"
+    mode: "0644"
+  register: compose_file
+
+# --remove-orphans reconciles the running state to the compose file, matching
+# the netops_host deploy pattern. Recreating on every config change is fine:
+# the exporter re-requests a LocalStats reading on connect, so its counters
+# reseed without losing more than the gap.
+- name: Exporter compose stack up
+  ansible.builtin.command:
+    cmd: >-
+      docker compose -f {{ meshtastic_exporter_opt }}/docker-compose.yml up -d
+      --remove-orphans
+  register: compose_up
+  changed_when: >-
+    'Started' in compose_up.stderr or 'Created' in compose_up.stderr
+    or 'Recreated' in compose_up.stderr or 'Removed' in compose_up.stderr
+
+- name: Metrics endpoint answering
+  ansible.builtin.uri:
+    url: "http://{{ meshtastic_exporter_check_addr }}:{{ meshtastic_exporter_port }}/metrics"
+    return_content: true
+  register: metrics
+  until: "'meshtastic' in metrics.content"
+  retries: 12
+  delay: 10
