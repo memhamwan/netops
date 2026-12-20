@@ -18,8 +18,12 @@ services:
 {% if meshtastic_exporter_networks %}
     networks:
 {% for net in meshtastic_exporter_networks %}
-      {{ net }}:
-        external: true
+      - {{ net }}
+{% endfor %}
+networks:
+{% for net in meshtastic_exporter_networks %}
+  {{ net }}:
+    external: true
 {% endfor %}
 {% endif %}
 {% endif %}
