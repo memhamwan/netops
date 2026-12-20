@@ -1,6 +1,6 @@
 # Versions are pinned deliberately (see the repo README's image policy):
 # bump meshtastic_exporter_image only after production-verifying the tag.
-meshtastic_exporter_image: ghcr.io/memhamwan/meshtastic-prometheus-exporter:2.8.0
+meshtastic_exporter_image: ghcr.io/memhamwan/meshtastic-prometheus-exporter:2.8.1
 
 meshtastic_exporter_opt: /opt/meshtastic-exporter
 meshtastic_exporter_port: 9464
