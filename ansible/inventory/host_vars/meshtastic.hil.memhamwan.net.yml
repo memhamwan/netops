@@ -1,0 +1,10 @@
+---
+# meshtastic.hil runs meshtasticd in docker (compose at /srv/meshtastic), so
+# the exporter reaches the node over the external `meshtastic_default` network
+# by service name — no port published on the host — and its own :9464 is
+# published on the LAN address for Prometheus to scrape.
+meshtastic_exporter_enabled: true
+meshtastic_exporter_network_mode: bridge
+meshtastic_exporter_networks: [meshtastic_default]
+meshtastic_exporter_tcp_host: meshtastic-meshtasticd-1
+meshtastic_exporter_publish: "44.34.128.108:9464:9464"

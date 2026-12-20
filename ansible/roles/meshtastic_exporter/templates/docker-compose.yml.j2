@@ -1,0 +1,29 @@
+# Rendered by the meshtastic_exporter role — edit the role/host_vars, not this.
+services:
+  exporter:
+    image: {{ meshtastic_exporter_image }}
+    restart: unless-stopped
+    environment:
+      MESHTASTIC_INTERFACE: TCP
+      INTERFACE_TCP_ADDR: {{ meshtastic_exporter_tcp_host }}
+      INTERFACE_TCP_PORT: "{{ meshtastic_exporter_tcp_port }}"
+      PROMETHEUS_SERVER_ADDR: {{ meshtastic_exporter_bind }}
+      PROMETHEUS_SERVER_PORT: "{{ meshtastic_exporter_port }}"
+      ENABLE_SENTRY: "0"
+{% if meshtastic_exporter_network_mode == 'host' %}
+    network_mode: host
+{% else %}
+    ports:
+      - "{{ meshtastic_exporter_publish }}"
+{% if meshtastic_exporter_networks %}
+    networks:
+{% for net in meshtastic_exporter_networks %}
+      - {{ net }}
+{% endfor %}
+networks:
+{% for net in meshtastic_exporter_networks %}
+  {{ net }}:
+    external: true
+{% endfor %}
+{% endif %}
+{% endif %}

@@ -1,0 +1,13 @@
+# Deploy the meshtastic LocalStats exporter to the meshtasticd hosts that
+# opted in via meshtastic_exporter_enabled in their host_vars. No secrets
+# needed: the exporter talks to the node's unauthenticated local TCP API and
+# exposes read-only metrics.
+#
+#   ansible-playbook playbooks/meshtastic_exporter.yml --check --diff
+#   ansible-playbook playbooks/meshtastic_exporter.yml
+- name: Deploy meshtastic exporter
+  hosts: service_hosts
+  become: true
+  gather_facts: false
+  roles:
+    - meshtastic_exporter
